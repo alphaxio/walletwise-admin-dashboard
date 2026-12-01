@@ -94,8 +94,9 @@ export const changePassword = async ({
   confirmPassword: string;
 }) => {
   try {
+    // The API route is PATCH /admins/me/password (POST returns 404).
     const url = `/admins/me/password`;
-    const { data } = await axiosInstance.post(url, {
+    const { data } = await axiosInstance.patch(url, {
       oldPassword,
       newPassword,
       confirmPassword,

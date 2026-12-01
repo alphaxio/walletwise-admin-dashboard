@@ -11,10 +11,11 @@ const PasswordValidation = ({
     hasSpecialChar: boolean;
     hasUpperCase: boolean;
     minLength: boolean;
+    onlyAllowedChars: boolean;
   };
 }) => {
   const validationRules = [
-    { label: "At least 8 characters", isValid: validations.minLength },
+    { label: "At least 10 characters", isValid: validations.minLength },
     { label: "Lowercase letter", isValid: validations.hasLowerCase },
     { label: "Uppercase letter", isValid: validations.hasUpperCase },
     {
@@ -22,8 +23,12 @@ const PasswordValidation = ({
       isValid: validations.hasNumber,
     },
     {
-      label: "Special character",
+      label: "Special character (@ $ ! % * ? &)",
       isValid: validations.hasSpecialChar,
+    },
+    {
+      label: "Only letters, numbers and @ $ ! % * ? &",
+      isValid: validations.onlyAllowedChars,
     },
   ];
 
