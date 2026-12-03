@@ -1,4 +1,4 @@
-import { DollarSign, Shield, TrendingUp, User, Wallet } from "lucide-react";
+import { DollarSign, PiggyBank, Shield, TrendingUp, User, Wallet } from "lucide-react";
 
 import { WalletType } from "../../types";
 
@@ -10,6 +10,7 @@ import { canViewTransactions } from "@/lib/helpers/canViewTransactions";
 const WalletSection = ({
   wallet,
   commissionBalance,
+  savings,
   isLoading,
   referralCount,
   userId,
@@ -17,6 +18,8 @@ const WalletSection = ({
 }: {
   wallet: WalletType;
   commissionBalance: number;
+  // From the user details API: total in active savings plans. null if it couldn't load.
+  savings?: { totalBalance: number; accounts: { status: string }[] } | null;
   isLoading: boolean;
   referralCount: number;
   userId: string;
@@ -40,6 +43,15 @@ const WalletSection = ({
             value={Number(commissionBalance)}
             currency="₦"
           />
+          {savings && (
+            <StatisticCard
+              icon={<PiggyBank className="w-5 h-5" />}
+              title={`Savings Balance (${savings.accounts.filter((a) => a.status === "active").length} active)`}
+              color="purple"
+              value={Number(savings.totalBalance)}
+              currency="₦"
+            />
+          )}
         </>
       )}
       <StatisticCard
