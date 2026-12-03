@@ -48,7 +48,7 @@ export default function UserInfoWrapper({ userId }: { userId: string }) {
       {
         value: "overview", label: "Wallet", content: canViewFinancialDetails ? <section className="min-w-0 space-y-4" aria-label="Wallet overview">
           <h2 className="text-lg font-semibold">Wallet overview</h2>
-          <WalletSection isLoading={isLoading} wallet={data?.wallet} commissionBalance={data?.commissionBalance} referralCount={data?.referrals?.referralCount || 0} userId={userId} currentAdminId={currentAdminId} />
+          <WalletSection isLoading={isLoading} wallet={data?.wallet} commissionBalance={data?.commissionBalance} savings={data?.savings} referralCount={data?.referrals?.referralCount || 0} userId={userId} currentAdminId={currentAdminId} />
         </section> : <RestrictionEmptyState />,
       },
       { value: "activity", label: "Activity", content: canViewFinancialDetails ? <UserActivity key={userId} userId={userId} /> : <RestrictionEmptyState /> },
