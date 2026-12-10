@@ -37,6 +37,12 @@ export const links = [
         link: "/overview",
         icon: <LayoutGrid className="w-4 h-4" />,
       },
+      // The new design is now served by the main Overview link.
+      // {
+      //   name: "overview v2",
+      //   link: "/overview-v2",
+      //   icon: <ChartNoAxesCombined className="w-4 h-4" />,
+      // },
       {
         name: "analytics",
         link: "/analytics",

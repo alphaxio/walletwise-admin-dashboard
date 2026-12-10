@@ -1,10 +1,12 @@
-import OverviewWrapper from "@/components/organisms/OverviewWrapper/OverviewWrapper";
+// import OverviewWrapper from "@/components/organisms/OverviewWrapper/OverviewWrapper";
 import DashboardLayout from "@/components/templates/DashboardLayout/DashboardLayout";
+import OverviewV2 from "@/features/overview-v2/OverviewV2";
 
 const OverviewPage = () => {
   return (
     <DashboardLayout title="Overview">
-      <OverviewWrapper />
+      {/* Original overview retained: <OverviewWrapper /> */}
+      <OverviewV2 />
     </DashboardLayout>
   );
 };
