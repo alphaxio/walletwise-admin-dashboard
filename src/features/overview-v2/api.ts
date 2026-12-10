@@ -37,7 +37,7 @@ export interface RecentTransaction {
   asset: string;
   service: string;
   amountMinor: number;
-  user: { id: string; fullName: string };
+  user: { id: string; fullName: string | null } | null;
   status: string;
 }
 export interface RecentTransactions {
