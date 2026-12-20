@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useUpdateKycStatus } from "@/lib/hooks/useUpdateKycStatus";
+import { KYC_DOCUMENT_LABELS, KycDocument } from "@/lib/api/kyc";
 import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 
 import UpdateUserStatusModal from "../modals/UpdateUserStatusModal/UpdateUserStatusModal";
@@ -13,9 +14,18 @@ const KYCActionButtons = ({ kycId }: { kycId: string }) => {
     setOpen,
     setMessage,
     message,
+    wrongDocuments,
+    setWrongDocuments,
     isPending,
     handleSubmit,
   } = useUpdateKycStatus(kycId);
+
+  const toggleDocument = (doc: KycDocument) =>
+    setWrongDocuments(
+      wrongDocuments.includes(doc)
+        ? wrongDocuments.filter((d) => d !== doc)
+        : [...wrongDocuments, doc],
+    );
 
   return (
     <Card className="border-amber-500/20 bg-amber-500/5">
@@ -68,7 +78,27 @@ const KYCActionButtons = ({ kycId }: { kycId: string }) => {
           setMessage={setMessage}
           title="Decline KYC"
           description="Decline this user's kyc. Ensure you have carefully checked all the documents provided."
-        />
+        >
+          <fieldset className="space-y-2">
+            <legend className="text-sm font-medium">
+              Which documents were wrong?
+            </legend>
+            <p className="text-xs text-muted-foreground">
+              The user will upload only these again. Leave all unticked to ask
+              for all 3.
+            </p>
+            {(Object.keys(KYC_DOCUMENT_LABELS) as KycDocument[]).map((doc) => (
+              <label key={doc} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={wrongDocuments.includes(doc)}
+                  onChange={() => toggleDocument(doc)}
+                />
+                {KYC_DOCUMENT_LABELS[doc]}
+              </label>
+            ))}
+          </fieldset>
+        </UpdateUserStatusModal>
       </CardContent>
     </Card>
   );

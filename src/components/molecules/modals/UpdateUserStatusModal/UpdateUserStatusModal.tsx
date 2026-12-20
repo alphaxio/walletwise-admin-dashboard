@@ -1,4 +1,4 @@
-import { FormEvent } from "react";
+import { FormEvent, ReactNode } from "react";
 
 import ModalWrapper from "@/components/atoms/ModalWrapper/ModalWrapper";
 import Textarea from "@/components/atoms/TextArea/Textarea";
@@ -14,6 +14,8 @@ interface UpdateUserStatusModalProps {
   messageContent: string;
   setMessage: (open: string) => void;
   isLoading: boolean;
+  // Optional extra fields shown above the reason.
+  children?: ReactNode;
 }
 
 const UpdateUserStatusModal = ({
@@ -25,6 +27,7 @@ const UpdateUserStatusModal = ({
   messageContent,
   setMessage,
   isLoading,
+  children,
 }: UpdateUserStatusModalProps) => {
   return (
     <ModalWrapper
@@ -34,6 +37,7 @@ const UpdateUserStatusModal = ({
       description={description}
     >
       <form onSubmit={onSubmit} className="space-y-4">
+        {children}
         <div className="space-y-2 w-full">
           <Label title="Reason" />
           <Textarea
