@@ -34,20 +34,32 @@ export const getKycInfo = async ({ kycId }: { kycId: string }) => {
   }
 };
 
+export type KycDocument = "passport" | "validID" | "proofOfAddress";
+
+export const KYC_DOCUMENT_LABELS: Record<KycDocument, string> = {
+  passport: "Passport photo",
+  validID: "Valid ID",
+  proofOfAddress: "Proof of address",
+};
+
 export const updateKycStatus = async ({
   kycId,
   action,
   message,
+  wrongDocuments,
 }: {
   kycId: string;
   action: "decline" | "approve";
   message: string;
+  // Decline only: which documents were wrong. Empty: the user re-uploads all 3.
+  wrongDocuments?: KycDocument[];
 }) => {
   try {
     const url = `/kyc/${kycId}/status`;
     const { data } = await axiosInstance.patch(url, {
       action,
       message,
+      ...(action === "decline" && wrongDocuments?.length ? { wrongDocuments } : {}),
     });
     return data;
   } catch (error) {

@@ -3,7 +3,7 @@ import { FormEvent, useState } from "react";
 import { toast } from "@/lib/toast";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { updateKycStatus } from "../api/kyc";
+import { KycDocument, updateKycStatus } from "../api/kyc";
 import { ApiErrorResponse } from "../types";
 import { promiseErrorFunction } from "../helpers/promiseError";
 
@@ -13,12 +13,14 @@ export const useUpdateKycStatus = (kycId: string) => {
   const [openModal, setOpenModal] = useState(false);
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
+  const [wrongDocuments, setWrongDocuments] = useState<KycDocument[]>([]);
 
   const { mutate, isPending } = useMutation({
     mutationFn: updateKycStatus,
     onSuccess: () => {
       toast.success("Kyc updated successfully!.");
       setMessage("");
+      setWrongDocuments([]);
       setOpen(false);
       setOpenModal(false);
       queryClient.invalidateQueries({
@@ -36,7 +38,7 @@ export const useUpdateKycStatus = (kycId: string) => {
     if (!message) {
       return toast.error("Message is required");
     }
-    mutate({ kycId, action, message });
+    mutate({ kycId, action, message, wrongDocuments: action === "decline" ? wrongDocuments : [] });
   };
 
   return {
@@ -46,6 +48,8 @@ export const useUpdateKycStatus = (kycId: string) => {
     setOpen,
     setMessage,
     message,
+    wrongDocuments,
+    setWrongDocuments,
     isPending,
     handleSubmit,
   };
