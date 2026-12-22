@@ -4,6 +4,7 @@ import NavLink from "@/components/atoms/NavLink/NavLink";
 
 import { links } from "@/lib/constants";
 import { canAccess } from "@/lib/helpers/canAccess";
+import { isAdminRole } from "@/lib/helpers/isAdminRole";
 import { RootState } from "@/store";
 import { useSelector } from "react-redux";
 import { hasEventManagementAccess } from "@/features/auth/constants/eventManagementAccess";
@@ -32,9 +33,10 @@ const Sidebar = ({ isSidebarOpen }: DashboardSidebarProps) => {
           {links?.map((tab) => {
             const allowedLinks = tab.links.filter(
               (link) =>
-                canAccess(userPermissions, link.permissions) ||
-                (link.link === "/manage-partner-events" &&
-                  hasEventManagementAccess(user)),
+                (!link.adminOnly || isAdminRole(user)) &&
+                (canAccess(userPermissions, link.permissions) ||
+                  (link.link === "/manage-partner-events" &&
+                    hasEventManagementAccess(user))),
             );
             return (
               <div

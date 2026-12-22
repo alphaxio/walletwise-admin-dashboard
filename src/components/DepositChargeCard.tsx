@@ -22,7 +22,7 @@ const DESCRIPTIONS: Record<DepositChargeMode, string> = {
   free: "Users pay nothing. WalletWise covers the whole bank charge.",
 };
 
-/** Lets Admins choose what users pay when money comes into their account. Shown on the Security page. */
+/** Lets Admins choose what users pay when money comes into their account. Shown on the Charges page. */
 const DepositChargeCard = () => {
   const { data, isLoading, isError } = useDepositCharge();
   const [pending, setPending] = useState<DepositChargeMode | null>(null);
@@ -34,7 +34,7 @@ const DepositChargeCard = () => {
     data.options.find((o) => o.value === mode)?.label ?? "Not set";
 
   return (
-    <section className="mb-10 rounded-md border p-6">
+    <section className="rounded-md border p-6">
       <div className="mb-3 flex items-center gap-2">
         <Wallet className="h-5 w-5" />
         <h2 className="text-lg font-semibold">Deposit charges</h2>
