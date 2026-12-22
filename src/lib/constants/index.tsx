@@ -26,6 +26,7 @@ import {
   Handshake,
   WalletCards,
   Landmark,
+  Percent,
 } from "lucide-react";
 
 export const links = [
@@ -155,6 +156,12 @@ export const links = [
         link: "/settlement-sweep",
         icon: <Landmark className="w-4 h-4" />,
         permissions: ["wallet.sweep"],
+      },
+      {
+        name: "charges",
+        link: "/charges",
+        icon: <Percent className="w-4 h-4" />,
+        adminOnly: true,
       },
       {
         name: "roles",
