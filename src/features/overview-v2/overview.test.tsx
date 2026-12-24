@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { fetchOverview } from './api';
 import { chartPoints, lagosDate, percent, throughMonth } from './data';
+import { defaultSummaryFilter, summarySelection, type SummaryFilter } from './summaryFilter';
 import { useOverviewV2 } from './useOverviewV2';
 
 const { get, auth } = vi.hoisted(() => ({ get: vi.fn(), auth: { id: 'admin-1', permissions: ['admin_management.read'] as string[] } }));
@@ -40,7 +41,7 @@ describe('Overview v2 integration', () => {
     await waitFor(() => expect(result.current.transactions.isSuccess).toBe(true));
     const requested = Object.fromEntries(get.mock.calls.map(([url, options]) => [url, options.params]));
     expect(requested).toEqual({
-      '/admin/overview-v2/summary': { startDate: '2026-12-01', endDate: '2026-12-10', timezone: 'Africa/Lagos' },
+      '/admin/overview-v2/summary': { period: 'monthly', year: 2026, month: 12, startDate: '2026-12-01', endDate: '2026-12-10', timezone: 'Africa/Lagos' },
       '/admin/overview-v2/revenue-chart': { year: 2026, comparisonYear: 2025, metric: 'revenue', throughMonth: 12, timezone: 'Africa/Lagos' },
       '/admin/overview-v2/top-services': { startDate: '2026-01-01', endDate: '2026-12-10', metric: 'volume', limit: 5, timezone: 'Africa/Lagos' },
       '/admin/overview-v2/active-users': { year: 2025, fromMonth: 7, toMonth: 12, timezone: 'Africa/Lagos' },
@@ -103,5 +104,49 @@ describe('Overview v2 integration', () => {
     expect(lagosDate(new Date('2026-11-30T23:30:00Z'))).toEqual({ year: 2026, month: 12, date: '2026-12-01' });
     expect(throughMonth(2026, { year: 2026, month: 2, date: '2026-02-04' })).toBe(2);
     expect(throughMonth(2025, { year: 2026, month: 2, date: '2026-02-04' })).toBe(12);
+  });
+});
+
+describe('Overview summary filters', () => {
+  const today = { year: 2026, month: 12, date: '2026-12-10' };
+  const initial = defaultSummaryFilter(today);
+  it.each([
+    ['all', '2024-01-01', '2026-12-10'],
+    ['year', '2026-01-01', '2026-12-10'],
+    ['monthly', '2026-12-01', '2026-12-10'],
+    ['last6months', '2026-07-01', '2026-12-10'],
+    ['yesterday', '2026-12-09', '2026-12-09'],
+    ['today', '2026-12-10', '2026-12-10'],
+    ['range', '2026-11-01', '2026-11-30'],
+  ] as const)('resolves %s to inclusive Lagos dates', (period, startDate, endDate) => {
+    const selection = summarySelection({ ...initial, period, startDate: '2026-11-01', endDate: '2026-11-30' }, today);
+    expect(selection.error).toBeNull();
+    expect(selection.params).toMatchObject({ period, startDate, endDate, timezone: 'Africa/Lagos' });
+  });
+  it('handles full historical years, leap months, and six months crossing a year boundary', () => {
+    expect(summarySelection({ ...initial, period: 'year', year: 2024 }, today).params.endDate).toBe('2024-12-31');
+    expect(summarySelection({ ...initial, month: '2024-02' }, today).params.endDate).toBe('2024-02-29');
+    expect(summarySelection({ ...initial, period: 'last6months' }, { year: 2026, month: 1, date: '2026-01-15' }).params.startDate).toBe('2025-08-01');
+    expect(summarySelection({ ...initial, period: 'yesterday' }, { year: 2026, month: 1, date: '2026-01-01' }).params.startDate).toBe('2025-12-31');
+  });
+  it('rejects invalid, future, reversed, or pre-launch ranges', () => {
+    for (const filter of [
+      { ...initial, month: '' }, { ...initial, month: '2027-01' },
+      { ...initial, period: 'range' as const, startDate: '2026-02-30', endDate: '2026-03-01' },
+      { ...initial, period: 'range' as const, startDate: '2023-01-01' },
+      { ...initial, period: 'range' as const, endDate: '2026-01-01' },
+    ]) expect(summarySelection(filter, today).error).toBeTruthy();
+  });
+  it('refetches only summary when its filter changes and skips invalid ranges', async () => {
+    const { result, rerender } = renderHook((filter: SummaryFilter) => useOverviewV2(2026, 2026, 'revenue', { key: 'date', ascending: false }, filter), { wrapper: wrapper(), initialProps: initial });
+    await waitFor(() => expect(result.current.summary.isSuccess).toBe(true));
+    get.mockClear();
+    rerender({ ...initial, period: 'today' });
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(1));
+    expect(get).toHaveBeenCalledWith('/admin/overview-v2/summary', expect.objectContaining({ params: expect.objectContaining({ period: 'today', startDate: '2026-12-10', endDate: '2026-12-10' }) }));
+    get.mockClear();
+    rerender({ ...initial, period: 'range', startDate: '', endDate: '' });
+    expect(result.current.summary.fetchStatus).toBe('idle');
+    expect(get).not.toHaveBeenCalled();
   });
 });

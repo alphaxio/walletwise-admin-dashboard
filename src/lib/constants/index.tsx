@@ -54,6 +54,12 @@ export const links = [
           "admin_management.create",
         ],
       },
+      // The new analytics design is served by /analytics.
+      // {
+      //   name: "analytics v2",
+      //   link: "/analytics-v2",
+      //   icon: <ChartNoAxesCombined className="w-4 h-4" />,
+      // },
       {
         name: "earnings",
         link: "/earnings",
@@ -65,7 +71,7 @@ export const links = [
         ],
       },
       {
-        name: "commission",
+        name: "active users",
         link: "/commission",
         icon: <GitCompareArrows className="w-4 h-4" />,
       },

@@ -1,0 +1,44 @@
+{
+  "method": "GET",
+  "endpoint": "{ADMIN_API}/api/v1/admin/overview-v2/summary",
+  "authentication": "Existing admin Bearer token. Preserve current field-level permissions.",
+  "query": {
+    "period": { "type": "string", "default": "monthly", "values": ["all", "year", "monthly", "last6months", "yesterday", "today", "range"] },
+    "year": { "type": "integer", "requiredWhen": "period=year or period=monthly", "values": "2024 through current Lagos year" },
+    "month": { "type": "integer", "requiredWhen": "period=monthly", "values": "1 through 12, excluding future months" },
+    "startDate": { "type": "YYYY-MM-DD", "requiredWhen": "period=range", "note": "Frontend also sends resolved startDate for every preset for compatibility with the existing date-filter endpoint." },
+    "endDate": { "type": "YYYY-MM-DD", "requiredWhen": "period=range", "note": "Frontend also sends resolved endDate for every preset." },
+    "timezone": { "type": "string", "value": "Africa/Lagos" }
+  },
+  "periodRules": {
+    "all": "2024-01-01 through today, inclusive (business resumed in 2024).",
+    "year": "Selected year January 1 through December 31; current year ends today.",
+    "monthly": "Selected calendar month first through last day; current month ends today.",
+    "last6months": "Current calendar month and previous five months, through today. Start is the first day of the fifth preceding month, clamped to 2024-01-01.",
+    "yesterday": "Previous Lagos calendar day, inclusive.",
+    "today": "Current Lagos calendar day, inclusive.",
+    "range": "User-selected inclusive startDate/endDate, from 2024-01-01 through today."
+  },
+  "validation": "Validate real calendar dates, year/month bounds, startDate <= endDate, no future dates, and no dates before 2024-01-01. When both preset fields and resolved dates are supplied, require them to agree; reject conflicting parameters with 400. Preserve the existing startDate/endDate-only request format for older clients.",
+  "databaseBounds": "Interpret dates in Africa/Lagos. Query timestamp >= startDate midnight AND timestamp < midnight after endDate. Do not use an inclusive endDate midnight timestamp.",
+  "metrics": "Apply the selected window to earned revenue, profit, users registered in that window, and disputes created in that window. Return current open/resolved counts for those disputes. Preserve current monetary and visibility rules.",
+  "comparison": "For bounded periods compare with the immediately preceding equal-length calendar-day window. changePercent = 100 * (current - previous) / previous; return null when previous is zero. For all time, return null changes. Do not invent or clamp a comparison window to match current data availability.",
+  "responseChanges": "None: retain the existing response envelope and summary fields; only query support and period aggregation are being extended. All monetary amounts remain integer kobo.",
+  "responseExample": {
+    "data": {
+      "revenue": { "amountMinor": 520000000000, "changePercent": 8.4 },
+      "profit": { "amountMinor": 50100000, "changePercent": 6.2 },
+      "disputes": { "total": 989, "open": 32, "resolved": 957 },
+      "users": { "total": 20489, "changePercent": 3.5 }
+    }
+  },
+  "queryExamples": {
+    "all": "?period=all&startDate=2024-01-01&endDate=2026-12-24&timezone=Africa/Lagos",
+    "year": "?period=year&year=2025&startDate=2025-01-01&endDate=2025-12-31&timezone=Africa/Lagos",
+    "monthly": "?period=monthly&year=2026&month=12&startDate=2026-12-01&endDate=2026-12-24&timezone=Africa/Lagos",
+    "last6months": "?period=last6months&startDate=2026-07-01&endDate=2026-12-24&timezone=Africa/Lagos",
+    "yesterday": "?period=yesterday&startDate=2026-12-23&endDate=2026-12-23&timezone=Africa/Lagos",
+    "today": "?period=today&startDate=2026-12-24&endDate=2026-12-24&timezone=Africa/Lagos",
+    "range": "?period=range&startDate=2026-11-01&endDate=2026-11-30&timezone=Africa/Lagos"
+  }
+}

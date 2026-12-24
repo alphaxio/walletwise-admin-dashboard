@@ -15,7 +15,7 @@ const CommissionLayout = ({
   onClick: (value: string) => void;
 }) => {
   return (
-    <DashboardLayout title="User Commissions" className="pt-24 pb-20">
+    <DashboardLayout title="Active users" className="pt-24 pb-20">
       <DynamicTabs tabs={tabs} defaultTab={defaultTab} onClick={onClick} />
     </DashboardLayout>
   );
