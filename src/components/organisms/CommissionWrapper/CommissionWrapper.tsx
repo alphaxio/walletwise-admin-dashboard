@@ -31,7 +31,7 @@ const CommissionWrapper = () => {
 
   return (
     <div className="space-y-6">
-      <PageTitle title="Commissions" description="Manage commission details " />
+      <PageTitle title="Active users" description="Track active users, their transactions, and referrals." />
       <CommissionSummary
         isLoading={isLoading}
         totalTransactions={data?.summary?.total_transactions}

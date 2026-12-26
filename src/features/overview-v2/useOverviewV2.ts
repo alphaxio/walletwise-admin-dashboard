@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 import type { RootState } from '@/store';
 import { fetchOverview, type Metric, type OverviewResponses } from './api';
 import { lagosDate, throughMonth } from './data';
+import { defaultSummaryFilter, summarySelection, type SummaryFilter } from './summaryFilter';
 import { checkPermissions } from '@/lib/helpers/checkPermissions';
 
 export type TransactionSortKey = 'date' | 'type' | 'asset' | 'service' | 'amount' | 'fullName' | 'status';
@@ -16,7 +17,7 @@ function useOverviewQuery<K extends keyof OverviewResponses>(endpoint: K, params
     retry: 1,
   });
 }
-export function useOverviewV2(year: number, activeYear: number, metric: Metric, sort: { key: TransactionSortKey; ascending: boolean }) {
+export function useOverviewV2(year: number, activeYear: number, metric: Metric, sort: { key: TransactionSortKey; ascending: boolean }, summaryFilter?: SummaryFilter) {
   const permissions = useSelector((state: RootState) => state.auth.user?.permissions);
   const canViewFinancials = checkPermissions(permissions, [
     'admin_management.read',
@@ -25,7 +26,8 @@ export function useOverviewV2(year: number, activeYear: number, metric: Metric, 
   ], false);
   const now = lagosDate();
   const timezone = 'Africa/Lagos';
-  const summary = useOverviewQuery('summary', { startDate: `${now.year}-${String(now.month).padStart(2, '0')}-01`, endDate: now.date, timezone });
+  const selection = summarySelection(summaryFilter ?? defaultSummaryFilter(now), now);
+  const summary = useOverviewQuery('summary', selection.params, !selection.error);
   const chart = useOverviewQuery('revenue-chart', { year, comparisonYear: year - 1, metric, throughMonth: throughMonth(year, now), timezone }, canViewFinancials);
   const services = useOverviewQuery('top-services', { startDate: `${now.year}-01-01`, endDate: now.date, metric: 'volume', limit: 5, timezone }, canViewFinancials);
   const toMonth = throughMonth(activeYear, now);

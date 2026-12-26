@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
-import AnalyticsWrapper from "@/components/organisms/AnalyticsWrapper/AnalyticsWrapper";
+// import AnalyticsWrapper from "@/components/organisms/AnalyticsWrapper/AnalyticsWrapper";
+import AnalyticsV2 from "@/features/analytics-v2/AnalyticsV2";
 import DashboardLayout from "@/components/templates/DashboardLayout/DashboardLayout";
 
 import { ProtectedPage } from "@/components/ProtectedPage";
@@ -18,7 +19,8 @@ const AnalyticsPage = () => {
         requireAll={false}
       >
         <DashboardLayout title="Analytics">
-          <AnalyticsWrapper />
+          {/* Original analytics retained: <AnalyticsWrapper /> */}
+          <AnalyticsV2 />
         </DashboardLayout>
       </ProtectedPage>
     </Suspense>

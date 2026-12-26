@@ -12,7 +12,7 @@ const UserCommissionWrapper = () => {
   const tabs = [
     {
       value: "commission",
-      label: "Commission",
+      label: "Active users",
       content: <CommissionWrapper />,
     },
     {

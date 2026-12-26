@@ -6,6 +6,7 @@ import { ArrowUpDown, Coins, Download, Ticket, TrendingUp, Users } from 'lucide-
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { chartPoints, compactMoney, lagosDate, money, months, percent } from './data';
 import { useOverviewV2, type TransactionSortKey } from './useOverviewV2';
+import { defaultSummaryFilter, summaryPeriods, summarySelection, type SummaryPeriod } from './summaryFilter';
 import { ActiveUsersSkeleton, Placeholder, RevenueSkeleton, ServicesSkeleton, SummarySkeleton, TransactionRowsSkeleton } from './OverviewSkeletons';
 
 const panel = 'rounded-xl border border-gray-200/80 bg-white dark:border-gray-700 dark:bg-gray-800';
@@ -20,8 +21,10 @@ export default function OverviewV2() {
   const [activeYear, setActiveYear] = useState(() => lagosDate().year);
   const [metric, setMetric] = useState<'revenue' | 'profit'>('revenue');
   const [sort, setSort] = useState<{ key: TransactionSortKey; ascending: boolean }>({ key: 'date', ascending: false });
+  const [summaryFilter, setSummaryFilter] = useState(() => defaultSummaryFilter());
+  const selection = summarySelection(summaryFilter);
   const gradient = useId().replace(/:/g, '');
-  const queries = useOverviewV2(year, activeYear, metric, sort);
+  const queries = useOverviewV2(year, activeYear, metric, sort, summaryFilter);
   const { canViewFinancials } = queries;
   const summary = queries.summary.data;
   const chart = queries.chart.data;
@@ -44,19 +47,37 @@ export default function OverviewV2() {
   };
   const cards = [
     ...(canViewFinancials ? [
-    { title: 'Total revenue', value: summary ? compactMoney(summary.revenue.amountMinor / 100) : '—', change: summary?.revenue.changePercent, note: 'This month', Icon: Coins, color: 'bg-blue-100 text-blue-500' },
-    { title: 'Total profit', value: summary ? compactMoney(summary.profit.amountMinor / 100) : '—', change: summary?.profit.changePercent, note: 'This month', Icon: TrendingUp, color: 'bg-green-100 text-green-600' },
+    { title: 'Total revenue', value: summary ? compactMoney(summary.revenue.amountMinor / 100) : '—', change: summary?.revenue.changePercent, note: selection.label, Icon: Coins, color: 'bg-blue-100 text-blue-500' },
+    { title: 'Total profit', value: summary ? compactMoney(summary.profit.amountMinor / 100) : '—', change: summary?.profit.changePercent, note: selection.label, Icon: TrendingUp, color: 'bg-green-100 text-green-600' },
     ] : []),
-    { title: 'Total disputes', value: summary?.disputes.total.toLocaleString() ?? '—', change: undefined, note: summary ? `${summary.disputes.open.toLocaleString()} open, ${summary.disputes.resolved.toLocaleString()} resolved` : 'This month', Icon: Ticket, color: 'bg-red-100 text-red-500' },
-    { title: 'Total users', value: summary?.users.total.toLocaleString() ?? '—', change: summary?.users.changePercent, note: 'This month', Icon: Users, color: 'bg-violet-100 text-violet-500' },
+    { title: 'Total disputes', value: summary?.disputes.total.toLocaleString() ?? '—', change: undefined, note: summary ? `${summary.disputes.open.toLocaleString()} open, ${summary.disputes.resolved.toLocaleString()} resolved` : selection.label, Icon: Ticket, color: 'bg-red-100 text-red-500' },
+    { title: 'Total users', value: summary?.users.total.toLocaleString() ?? '—', change: summary?.users.changePercent, note: selection.label, Icon: Users, color: 'bg-violet-100 text-violet-500' },
   ];
   return <div className="min-w-0 max-w-full space-y-4 rounded-xl bg-[#fafafa] p-3 text-gray-900 dark:bg-gray-900 dark:text-gray-100 sm:p-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div><h1 className="text-xl font-semibold">Good morning</h1><p className={`mt-1 text-sm ${muted}`}>Here’s how WalletWise is performing</p></div>
       {canViewFinancials && <button disabled={!chart || queries.chart.isFetching || queries.chart.isError || !points.length} onClick={exportReport} className={`${panel} flex shrink-0 items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-gray-700`}><Download size={16} className="text-violet-600" />Export</button>}
     </header>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-sm font-medium">Account summary</h2>
+      <div className="flex min-w-0 flex-wrap items-center gap-3 text-sm">
+        <label className="flex items-center gap-2">Period
+          <select aria-label="Summary period" value={summaryFilter.period} onChange={event => setSummaryFilter({ ...summaryFilter, period: event.target.value as SummaryPeriod })} className={`${panel} min-h-10 px-3 py-2`}>
+            {summaryPeriods.map(period => <option key={period.value} value={period.value}>{period.label}</option>)}
+          </select>
+        </label>
+        {summaryFilter.period === 'year' && <YearSelect label="Summary year" value={summaryFilter.year} onChange={year => setSummaryFilter({ ...summaryFilter, year })} />}
+        {summaryFilter.period === 'monthly' && <label className="flex items-center gap-2">Month<input aria-label="Summary month" type="month" min="2024-01" max={lagosDate().date.slice(0, 7)} value={summaryFilter.month} onChange={event => setSummaryFilter({ ...summaryFilter, month: event.target.value })} className={`${panel} min-h-10 min-w-0 px-3 py-2`} /></label>}
+        {summaryFilter.period === 'range' && <>
+          <label className="flex items-center gap-2">From<input aria-label="Summary start date" type="date" min="2024-01-01" max={summaryFilter.endDate || lagosDate().date} value={summaryFilter.startDate} onChange={event => setSummaryFilter({ ...summaryFilter, startDate: event.target.value })} className={`${panel} min-h-10 min-w-0 px-3 py-2`} /></label>
+          <label className="flex items-center gap-2">To<input aria-label="Summary end date" type="date" min={summaryFilter.startDate || '2024-01-01'} max={lagosDate().date} value={summaryFilter.endDate} onChange={event => setSummaryFilter({ ...summaryFilter, endDate: event.target.value })} className={`${panel} min-h-10 min-w-0 px-3 py-2`} /></label>
+        </>}
+      </div>
+    </div>
+    {selection.error ? <p role="alert" className="text-sm text-red-600 dark:text-red-400">{selection.error}</p> : <>
     <RequestState query={queries.summary} label="summary" />
     {queries.summary.isPending ? <SummarySkeleton financials={canViewFinancials} /> : <div className={`grid min-w-0 gap-3 sm:grid-cols-2 ${canViewFinancials ? "xl:grid-cols-4" : ""}`}>{cards.map(({ title, value, change, note, Icon, color }) => <section key={title} className={`${panel} min-w-0 p-4`}><div className="flex items-center justify-between gap-2"><h2 className={`text-sm ${muted}`}>{title}</h2><span className={`rounded-lg p-2 ${color}`}><Icon size={17} /></span></div><div className="mt-3 flex flex-wrap items-center gap-2"><p className="text-3xl font-semibold tracking-tight">{value}</p>{change != null && <span className={`flex items-center gap-1 text-xs font-medium ${change < 0 ? "text-red-600" : "text-green-600 dark:text-green-400"}`}><TrendingUp size={12} />{percent(change)}</span>}</div><p className={`mt-3 text-xs ${muted}`}>{note}</p></section>)}</div>}
+    </>}
     {canViewFinancials && <section className={`${panel} min-w-0 p-4 sm:p-6`}>
       <div className="flex flex-wrap justify-between gap-4"><div><h2 className={`text-sm ${muted}`}>Total {metric}, {year}</h2><div className="mt-1 flex items-center gap-3"><div className="text-3xl font-semibold">{queries.chart.isPending ? <Placeholder className="h-9 w-32" /> : total == null ? '—' : compactMoney(total / 100)}</div><span className={`text-xs ${(chart?.summary.changePercent ?? 0) < 0 ? "text-red-600" : "text-green-600 dark:text-green-400"}`}>{percent(chart?.summary.changePercent)}</span></div><div className={`mt-1 text-xs ${muted}`}>{queries.chart.isPending ? <Placeholder className="h-4 w-64 max-w-full" /> : `${period}, compared with the same period in ${year - 1}`}</div></div>
         <div className="flex flex-wrap items-start gap-3"><div className="flex items-center gap-3 py-2 text-xs"><span><span className="mr-1 inline-block w-4 border-t-2 border-violet-600" />{year}</span><span><span className="mr-1 inline-block w-4 border-t border-dashed border-gray-500" />{year - 1}</span></div><YearSelect label="Revenue chart year" value={year} onChange={setYear} /><div role="group" aria-label="Chart metric" className="flex rounded-lg bg-gray-100 p-1 dark:bg-gray-900">{(['revenue', 'profit'] as const).map(value => <button key={value} aria-pressed={metric === value} onClick={() => setMetric(value)} className={`rounded-md px-3 py-1 text-xs capitalize ${metric === value ? 'bg-white shadow-sm dark:bg-gray-700' : muted}`}>{value}</button>)}</div></div>
