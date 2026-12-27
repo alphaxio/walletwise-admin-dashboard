@@ -41,7 +41,7 @@ function useAnalyticsQuery<K extends keyof AnalyticsResponses>(endpoint: K, para
     },
   });
 }
-export function useAnalyticsV2(query: AnalyticsQuery, view: AnalyticsView, valid: boolean, search: string, selectedUserId: string | undefined, transactionsTable: RemoteTable, activeTable: RemoteTable, activityTable: RemoteTable) {
+export function useAnalyticsV2(query: AnalyticsQuery, view: AnalyticsView, valid: boolean, search: string, selectedUserId: string | undefined, activeTable: RemoteTable, activityTable: RemoteTable) {
   const { startDate, endDate, timezone, service, comparison } = query;
   const dates = { startDate, endDate, timezone };
   const financial = { ...dates, service, metric: view === 'profit' ? 'profit' : 'revenue' };
@@ -52,14 +52,13 @@ export function useAnalyticsV2(query: AnalyticsQuery, view: AnalyticsView, valid
   const series = useAnalyticsQuery('/timeseries', { ...financial, comparison, granularity: days === 1 ? 'hour' : 'day' }, valid && isFinancial);
   const categories = useAnalyticsQuery('/categories', financial, valid && isFinancial);
   const pagination = (table: RemoteTable) => ({ page: table.page, limit: table.limit, sortBy: table.sortBy, sortOrder: table.sortOrder });
-  const transactions = useAnalyticsQuery('/transactions', { ...dates, service, ...pagination(transactionsTable) }, valid && view === 'revenue');
   const userSummary = useAnalyticsQuery('/users/summary', { ...dates, comparison }, valid && view === 'users');
   const states = useAnalyticsQuery('/users/states', { ...dates, sortBy: 'users', sortOrder: 'desc' }, valid && view === 'users');
   const active = useAnalyticsQuery('/users/active', { ...dates, ...pagination(activeTable) }, valid && view === 'users');
   const users = useAnalyticsQuery('/users/search', { search, limit: 5 }, valid && view === 'users' && search.length >= 2);
   const activity = useAnalyticsQuery('/transactions', { ...dates, userId: selectedUserId ?? '', service: 'all', ...pagination(activityTable) }, valid && Boolean(selectedUserId));
-  const visible = [...(isFinancial ? [summary, series, categories, ...(view === 'revenue' ? [transactions] : [])] : [userSummary, states, active]), ...(selectedUserId ? [activity] : []), ...(search.length >= 2 && view === 'users' ? [users] : [])];
-  return { summary, series, categories, transactions, userSummary, states, active, users, activity,
+  const visible = [...(isFinancial ? [summary, series, categories] : [userSummary, states, active]), ...(selectedUserId ? [activity] : []), ...(search.length >= 2 && view === 'users' ? [users] : [])];
+  return { summary, series, categories, userSummary, states, active, users, activity,
     isRefreshing: visible.some(query => query.isFetching),
     refresh: () => Promise.all(visible.map(query => query.refetch())),
   };

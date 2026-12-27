@@ -79,9 +79,10 @@ describe('Analytics v2 interactions', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'users' }));
     fireEvent.click(screen.getByRole('button', { name: 'View all 37 states' }));
     const drawer = screen.getByRole('dialog');
-    expect(within(drawer).getByText('All states')).toBeTruthy();
+    expect(within(drawer).getByText('All states of origin')).toBeTruthy();
     expect(await within(drawer).findByText('Lagos')).toBeTruthy();
-    expect(within(drawer).getByText('Unknown')).toBeTruthy();
+    expect(within(drawer).queryByText('Unknown')).toBeNull();
+    expect(within(drawer).getByText(/Known for 10,730 of 20,842 users/)).toBeTruthy();
     fireEvent.change(within(drawer).getByPlaceholderText('Search states'), { target: { value: 'Lagos' } });
     expect(within(drawer).getByText('Lagos')).toBeTruthy();
     expect(within(drawer).queryByText('Oyo')).toBeNull();
@@ -106,17 +107,40 @@ describe('Analytics v2 interactions', () => {
 });
 
 describe('Analytics API integration', () => {
-  it('uses server pagination and resets to page 1 when sorting or changing scope', async () => {
+  it('shows transfers and in-app transactions apart, each with its own average', async () => {
     renderPage();
-    const region = screen.getByRole('region', { name: 'Recent transactions' });
-    expect(await within(region).findByText('WW202600001')).toBeTruthy();
-    expect(within(region).getByText('₦1,500,000.00')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    await waitFor(() => expect(get).toHaveBeenCalledWith('/transactions', expect.objectContaining({ params: expect.objectContaining({ page: 2, limit: 11 }) })));
-    fireEvent.click(within(screen.getByRole('region', { name: 'Recent transactions' })).getByRole('button', { name: 'Amount' }));
-    await waitFor(() => expect(get).toHaveBeenCalledWith('/transactions', expect.objectContaining({ params: expect.objectContaining({ page: 1, sortBy: 'amount', sortOrder: 'asc' }) })));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Service' }), { target: { value: 'airtime' } });
-    await waitFor(() => expect(get).toHaveBeenCalledWith('/transactions', expect.objectContaining({ params: expect.objectContaining({ page: 1, service: 'airtime', sortBy: 'date' }) })));
+    expect(await screen.findByText('In-app transactions')).toBeTruthy();
+    expect(screen.getByText('423 transactions · average ₦32,524.82')).toBeTruthy();
+    expect(screen.getByText('58 transactions · average ₦592.38')).toBeTruthy();
+    expect(screen.getByText('365 transactions · average ₦37,599.02')).toBeTruthy();
+    expect(screen.queryByText(/revenue/i)).toBeNull();
+  });
+  it('still loads when the API does not send the split yet', async () => {
+    get.mockImplementation(async (endpoint: keyof AnalyticsResponses) => ({ data: { data: endpoint === '/summary' ? { ...responseFixtures['/summary'], volume: undefined } : responseFixtures[endpoint] } }));
+    renderPage();
+    expect(await screen.findByText('In-app transactions')).toBeTruthy();
+  });
+  it('has no recent transactions list and does not request one', async () => {
+    renderPage();
+    await screen.findByText('Total transactions');
+    expect(screen.queryByText('Recent transactions')).toBeNull();
+    expect(get.mock.calls.some(([endpoint]) => endpoint === '/transactions')).toBe(false);
+  });
+  it('filters by education, events and dollar card', async () => {
+    renderPage();
+    for (const [value, label] of [['education', 'Education'], ['events', 'Events'], ['virtual-card', 'Dollar card']]) {
+      fireEvent.change(screen.getByRole('combobox', { name: 'Service' }), { target: { value } });
+      await waitFor(() => expect(get).toHaveBeenCalledWith('/summary', expect.objectContaining({ params: expect.objectContaining({ service: value }) })));
+      expect(await screen.findByText(`${label} value`)).toBeTruthy();
+    }
+  });
+  it('sorts active users on the server and goes back to page 1', async () => {
+    renderPage();
+    fireEvent.click(screen.getByRole('tab', { name: 'users' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(get).toHaveBeenCalledWith('/users/active', expect.objectContaining({ params: expect.objectContaining({ page: 2 }) })));
+    fireEvent.click(within(screen.getByRole('region', { name: 'Most active users' })).getByRole('button', { name: 'Amount spent' }));
+    await waitFor(() => expect(get).toHaveBeenCalledWith('/users/active', expect.objectContaining({ params: expect.objectContaining({ page: 1, sortBy: 'amountSpent' }) })));
   });
   it('requests daily charts for ranges over 31 days and requests the selected profit metric', async () => {
     renderPage();
@@ -133,7 +157,7 @@ describe('Analytics API integration', () => {
     renderPage();
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain('Unable to load categories');
-    expect(await screen.findByText('WW202600001')).toBeTruthy();
+    expect(await screen.findByText('Total transactions')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(get.mock.calls.filter(([endpoint]) => endpoint === '/categories')).toHaveLength(2));
   });

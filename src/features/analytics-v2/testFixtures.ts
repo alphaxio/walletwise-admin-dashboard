@@ -5,6 +5,11 @@ export const user = { id: 'user-123', fullName: 'Adamu Shehu', userTag: 'adamu',
 export const responseFixtures: AnalyticsResponses = {
   '/summary': {
     metric: 'revenue', amountMinor: 12345600, amountChange: percent, transactionCount: 110,
+    volume: {
+      total: { amountMinor: 1375800000, amountChange: percent, transactionCount: 423, averageMinor: 3252482 },
+      inApp: { amountMinor: 3435800, amountChange: percent, transactionCount: 58, averageMinor: 59238 },
+      transfers: { amountMinor: 1372364200, amountChange: percent, transactionCount: 365, averageMinor: 3759902 },
+    },
     transactionChange: percent, averageTransactionMinor: 112233, averageTransactionChange: percent,
     concentrationPercent: 37, concentrationChange: { value: 1.8, unit: 'percentagePoints' },
     blendedMarginPercent: 0.03, blendedMarginChange: { value: 0.01, unit: 'percentagePoints' },
