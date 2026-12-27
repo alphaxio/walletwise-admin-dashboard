@@ -5,7 +5,7 @@ export interface Summary {
   revenue: { amountMinor: number; changePercent: number | null };
   profit: { amountMinor: number; changePercent: number | null };
   disputes: { total: number; open: number; resolved: number };
-  users: { total: number; changePercent: number | null };
+  users: { total: number; changePercent: number | null; newInPeriod?: number; newChangePercent?: number | null };
 }
 export interface RevenueChart {
   year: number;

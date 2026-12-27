@@ -9,8 +9,11 @@ export interface AnalyticsQuery extends DateRange {
   timezone: 'Africa/Lagos';
 }
 export interface Change { value: number | null; unit: 'percent' | 'percentagePoints' | 'count' }
+export interface VolumeStat { amountMinor: number; amountChange: Change; transactionCount: number; averageMinor: number }
 export interface FinancialSummary {
   metric: FinancialMetric;
+  /** Always across every service, whatever service is selected. */
+  volume?: { total: VolumeStat; inApp: VolumeStat; transfers: VolumeStat };
   amountMinor: number;
   amountChange: Change;
   transactionCount: number;

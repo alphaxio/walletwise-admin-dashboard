@@ -7,6 +7,7 @@ interface ApiErrorData {
 }
 
 export interface ApiErrorResponse {
+  code?: string;
   response?: {
     data?: ApiErrorData;
   };

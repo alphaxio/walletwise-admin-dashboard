@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowUpDown, Coins, Download, Ticket, TrendingUp, Users } from 'lucide-react';
 import { Area, Bar, BarChart, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { chartPoints, compactMoney, lagosDate, money, months, percent } from './data';
+import { useGreeting } from './useGreeting';
 import { useOverviewV2, type TransactionSortKey } from './useOverviewV2';
 import { defaultSummaryFilter, summaryPeriods, summarySelection, type SummaryPeriod } from './summaryFilter';
 import { ActiveUsersSkeleton, Placeholder, RevenueSkeleton, ServicesSkeleton, SummarySkeleton, TransactionRowsSkeleton } from './OverviewSkeletons';
@@ -23,6 +24,7 @@ export default function OverviewV2() {
   const [sort, setSort] = useState<{ key: TransactionSortKey; ascending: boolean }>({ key: 'date', ascending: false });
   const [summaryFilter, setSummaryFilter] = useState(() => defaultSummaryFilter());
   const selection = summarySelection(summaryFilter);
+  const greeting = useGreeting();
   const gradient = useId().replace(/:/g, '');
   const queries = useOverviewV2(year, activeYear, metric, sort, summaryFilter);
   const { canViewFinancials } = queries;
@@ -51,11 +53,11 @@ export default function OverviewV2() {
     { title: 'Total profit', value: summary ? compactMoney(summary.profit.amountMinor / 100) : '—', change: summary?.profit.changePercent, note: selection.label, Icon: TrendingUp, color: 'bg-green-100 text-green-600' },
     ] : []),
     { title: 'Total disputes', value: summary?.disputes.total.toLocaleString() ?? '—', change: undefined, note: summary ? `${summary.disputes.open.toLocaleString()} open, ${summary.disputes.resolved.toLocaleString()} resolved` : selection.label, Icon: Ticket, color: 'bg-red-100 text-red-500' },
-    { title: 'Total users', value: summary?.users.total.toLocaleString() ?? '—', change: summary?.users.changePercent, note: selection.label, Icon: Users, color: 'bg-violet-100 text-violet-500' },
+    { title: 'New users', value: summary?.users.newInPeriod?.toLocaleString() ?? '—', change: summary?.users.newChangePercent, note: summary ? `${selection.label} · ${summary.users.total.toLocaleString()} users in total` : selection.label, Icon: Users, color: 'bg-violet-100 text-violet-500' },
   ];
   return <div className="min-w-0 max-w-full space-y-4 rounded-xl bg-[#fafafa] p-3 text-gray-900 dark:bg-gray-900 dark:text-gray-100 sm:p-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
-      <div><h1 className="text-xl font-semibold">Good morning</h1><p className={`mt-1 text-sm ${muted}`}>Here’s how WalletWise is performing</p></div>
+      <div><h1 className="text-xl font-semibold">{greeting}</h1><p className={`mt-1 text-sm ${muted}`}>Here’s how WalletWise is performing</p></div>
       {canViewFinancials && <button disabled={!chart || queries.chart.isFetching || queries.chart.isError || !points.length} onClick={exportReport} className={`${panel} flex shrink-0 items-center gap-2 px-4 py-2 text-sm hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-gray-700`}><Download size={16} className="text-violet-600" />Export</button>}
     </header>
     <div className="flex flex-wrap items-center justify-between gap-3">
