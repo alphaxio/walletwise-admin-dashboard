@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BookmarkCheck,
+  BookOpenText,
   ChartNoAxesCombined,
   Database,
   GitCompareArrows,
@@ -167,6 +168,12 @@ export const links = [
         name: "charges",
         link: "/charges",
         icon: <Percent className="w-4 h-4" />,
+        adminOnly: true,
+      },
+      {
+        name: "ledger",
+        link: "/ledger",
+        icon: <BookOpenText className="w-4 h-4" />,
         adminOnly: true,
       },
       {

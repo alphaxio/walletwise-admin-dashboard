@@ -27,6 +27,18 @@ const csvCell = (value: string | number) => {
   return `"${text.replace(/"/g, '""')}"`;
 };
 
+export const downloadCsv = (fileName: string, lines: (string | number)[][]) => {
+  const csv = lines.map((line) => line.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
 export const downloadDepositCharges = (rows: DepositChargeRow[], range: DateRange) => {
   const header = [
     "Date and time", "User", "Transaction ID", "Option", "Deposit (NGN)", "User paid (NGN)",
@@ -36,13 +48,5 @@ export const downloadDepositCharges = (rows: DepositChargeRow[], range: DateRang
     r.depositedAt, r.email, r.transactionId ?? "", r.optionLabel, r.amount, r.userPaid,
     r.coveredFee, r.coveredTaxes, r.covered,
   ]);
-  const csv = [header, ...lines].map((line) => line.map(csvCell).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `deposit-charges-${range.startDate}-to-${range.endDate}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadCsv(`deposit-charges-${range.startDate}-to-${range.endDate}.csv`, [header, ...lines]);
 };
