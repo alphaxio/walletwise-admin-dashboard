@@ -6,6 +6,7 @@ import { formatNaira } from "./walletAdjustments";
 
 export const CHECKS: Record<LedgerCheck, { label: string; meaning: string }> = {
   balanced: { label: "Balanced", meaning: "Every naira is accounted for." },
+  refunded: { label: "Refunded", meaning: "The transfer failed and the user got all the money back." },
   pending: { label: "Pending", meaning: "The bank gave no clear answer. Check the bank statement." },
   failed: { label: "Failed step", meaning: "A bank transfer failed, so that money did not move at the bank." },
   unbalanced: { label: "Not balanced", meaning: "The steps do not add up to what changed in the wallet." },
@@ -28,11 +29,16 @@ export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.
 export const accountLabel = (number: string | null, name: string | null) => {
   if (!number) return "—";
   if (!name) return number;
-  return number === "wallet" ? name : `${name} (${number})`;
+  return number === "wallet" || number === "bank" ? name : `${name} (${number})`;
 };
 
 const DETAIL_LABELS: Record<string, string> = {
   cardId: "Card ID",
+  amountSent: "Amount sent (₦)",
+  ourFee: "Our fee (₦)",
+  paymentReference: "Our reference",
+  bankName: "Receiver's bank",
+  receiver: "Receiver",
   usd: "Dollars",
   usdCharged: "Dollars charged",
   rate: "Rate used",
