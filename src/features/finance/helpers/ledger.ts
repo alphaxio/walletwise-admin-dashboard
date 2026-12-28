@@ -16,6 +16,7 @@ export const KINDS: Record<LedgerStep["kind"], string> = {
   wallet: "Wallet balance",
   bank: "Bank transfer",
   kept: "Stayed in account",
+  covered: "Covered by WalletWise",
 };
 
 export const formatMoney = (amount: number, currency: string) =>
@@ -39,6 +40,14 @@ const DETAIL_LABELS: Record<string, string> = {
   paymentReference: "Our reference",
   bankName: "Receiver's bank",
   receiver: "Receiver",
+  senderName: "Sender",
+  virtualAccount: "One-day account paid into",
+  chargeOption: "Charge option",
+  sentTo: "Sent to",
+  receiverTag: "Receiver's usertag",
+  sentBy: "Sent by",
+  senderTag: "Sender's usertag",
+  addedTo: "Wallet credited",
   usd: "Dollars",
   usdCharged: "Dollars charged",
   rate: "Rate used",
