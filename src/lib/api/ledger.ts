@@ -1,7 +1,7 @@
 import { axiosInstance } from "../axiosInstance";
 import type { DateRange } from "./depositCharge";
 
-export type LedgerCheck = "balanced" | "pending" | "failed" | "unbalanced";
+export type LedgerCheck = "balanced" | "refunded" | "pending" | "failed" | "unbalanced";
 
 export type LedgerStep = {
   id: string;

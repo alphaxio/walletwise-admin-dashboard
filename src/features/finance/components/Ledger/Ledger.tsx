@@ -28,6 +28,7 @@ const PRESETS = [
 const CHECK_FILTERS: { value: LedgerFilters["check"]; label: string }[] = [
   { value: "all", label: "All" },
   { value: "balanced", label: CHECKS.balanced.label },
+  { value: "refunded", label: CHECKS.refunded.label },
   { value: "pending", label: CHECKS.pending.label },
   { value: "failed", label: CHECKS.failed.label },
   { value: "unbalanced", label: CHECKS.unbalanced.label },
@@ -86,7 +87,7 @@ export default function Ledger() {
         <CardHeader>
           <CardTitle>Transactions</CardTitle>
           <CardDescription>
-            Click a transaction to see where its money went. Virtual cards only for now; bank transfers and deposits come next.
+            Click a transaction to see where its money went. Virtual cards and bank transfers for now; deposits come next.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -127,7 +128,7 @@ export default function Ledger() {
               <Input
                 id="ledger-search"
                 maxLength={100}
-                placeholder="Email, reference or account number"
+                placeholder="Email, reference, account or type, like card"
                 value={draft.search}
                 onChange={(e) => setDraft({ ...draft, search: e.target.value })}
               />
@@ -139,7 +140,7 @@ export default function Ledger() {
           </form>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Transactions" value={count(summary?.total)} hint={`${count(summary?.balanced)} balanced`} />
+            <Stat label="Transactions" value={count(summary?.total)} hint={`${count(summary?.balanced)} balanced, ${count(summary?.refunded)} refunded`} />
             <Stat
               label="Need checking"
               value={count(summary && summary.pending + summary.failed + summary.unbalanced)}
