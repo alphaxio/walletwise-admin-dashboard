@@ -87,7 +87,7 @@ export default function Ledger() {
         <CardHeader>
           <CardTitle>Transactions</CardTitle>
           <CardDescription>
-            Click a transaction to see where its money went. It covers virtual cards, bank transfers, deposits and usertag transfers.
+            Click a transaction to see where its money went. It covers virtual cards, bank transfers, deposits, usertag transfers and bills.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

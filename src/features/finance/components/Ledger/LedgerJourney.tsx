@@ -20,7 +20,10 @@ const Fact = ({ label, value }: { label: string; value: string }) => (
 const route = (step: LedgerStep) => {
   if (step.purpose === "received") return "Added to the receiver's wallet";
   if (step.kind === "covered") return "WalletWise paid this charge, not the user";
-  if (step.kind === "wallet") return step.to ? "Added to the user's wallet" : "Taken from the user's wallet";
+  if (step.kind === "wallet") {
+    const wallet = (step.to ?? step.from) === "commission wallet" ? "commission wallet" : "wallet";
+    return step.to ? `Added to the user's ${wallet}` : `Taken from the user's ${wallet}`;
+  }
   if (step.kind === "kept") return `Stayed in: ${accountLabel(step.from, step.fromName)}`;
   return `${accountLabel(step.from, step.fromName)} → ${accountLabel(step.to, step.toName)}`;
 };

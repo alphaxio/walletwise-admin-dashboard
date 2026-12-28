@@ -6,9 +6,9 @@ import { formatNaira } from "./walletAdjustments";
 
 export const CHECKS: Record<LedgerCheck, { label: string; meaning: string }> = {
   balanced: { label: "Balanced", meaning: "Every naira is accounted for." },
-  refunded: { label: "Refunded", meaning: "The transfer failed and the user got all the money back." },
-  pending: { label: "Pending", meaning: "The bank gave no clear answer. Check the bank statement." },
-  failed: { label: "Failed step", meaning: "A bank transfer failed, so that money did not move at the bank." },
+  refunded: { label: "Refunded", meaning: "It failed and the user got all the money back." },
+  pending: { label: "Pending", meaning: "No final answer yet. For a bank transfer, check the bank statement." },
+  failed: { label: "Failed step", meaning: "A step failed, so that money did not move as it should." },
   unbalanced: { label: "Not balanced", meaning: "The steps do not add up to what changed in the wallet." },
 };
 
@@ -30,7 +30,7 @@ export const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.
 export const accountLabel = (number: string | null, name: string | null) => {
   if (!number) return "—";
   if (!name) return number;
-  return number === "wallet" || number === "bank" ? name : `${name} (${number})`;
+  return ["wallet", "commission wallet", "bank"].includes(number) ? name : `${name} (${number})`;
 };
 
 const DETAIL_LABELS: Record<string, string> = {
@@ -48,6 +48,12 @@ const DETAIL_LABELS: Record<string, string> = {
   sentBy: "Sent by",
   senderTag: "Sender's usertag",
   addedTo: "Wallet credited",
+  product: "Product",
+  customer: "Phone, meter or card number",
+  providerCommission: "Provider's commission to us (₦)",
+  providerReference: "Our reference with the provider",
+  providerStatus: "Provider's status",
+  error: "Error",
   usd: "Dollars",
   usdCharged: "Dollars charged",
   rate: "Rate used",
