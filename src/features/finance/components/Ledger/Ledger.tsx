@@ -87,7 +87,7 @@ export default function Ledger() {
         <CardHeader>
           <CardTitle>Transactions</CardTitle>
           <CardDescription>
-            Click a transaction to see where its money went. Virtual cards and bank transfers for now; deposits come next.
+            Click a transaction to see where its money went. It covers virtual cards, bank transfers, deposits and usertag transfers.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -128,7 +128,7 @@ export default function Ledger() {
               <Input
                 id="ledger-search"
                 maxLength={100}
-                placeholder="Email, reference, account or type, like card"
+                placeholder="Email, reference, account or type, like deposit"
                 value={draft.search}
                 onChange={(e) => setDraft({ ...draft, search: e.target.value })}
               />

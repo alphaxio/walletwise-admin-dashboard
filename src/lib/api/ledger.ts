@@ -6,7 +6,7 @@ export type LedgerCheck = "balanced" | "refunded" | "pending" | "failed" | "unba
 export type LedgerStep = {
   id: string;
   recordedAt: string;
-  kind: "wallet" | "bank" | "kept";
+  kind: "wallet" | "bank" | "kept" | "covered";
   purpose: string;
   from: string | null;
   fromName: string | null;
